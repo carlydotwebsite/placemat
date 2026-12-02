@@ -6,6 +6,7 @@ import Follower from './Follower';
 import Feed from './Feed';
 import FollowerAlerts from './FollowerAlerts';
 import Widgets from './Widgets';
+import { formatChatMessage, parseMessageCount } from './FormatChatMessage';
 
 import styles from '../overlay.module.css';
 
@@ -63,7 +64,9 @@ export default function Overlay (props) {
 				if (a.messageTime > b.messageTime) return -1;
 				return 1;
 			});
-			setMessages(messageCache.slice(0, params.msgCount));
+			// keep only what's on screen so the cache doesn't grow for the whole stream
+			messageCache = messageCache.slice(0, parseMessageCount(params.msgcount));
+			setMessages([...messageCache]);
 		}
 		
 		const getMessageActions = (messageText) => {
@@ -158,11 +161,11 @@ export default function Overlay (props) {
 				const data = JSON.parse(e.data);
 				const messageText = data.message;
 				const author = data.author;
-				const color = data.color || params.color;
 				const msgTime = data.messageTime;
-				const msgContent = params.customtemplate !== ""
-					? params.customtemplate.replace("{author}", author).replace("{message}", messageText).replace("{color}", `rgba(${color.red}, ${color.blue}, ${color.green})`)
-					: `<span class="author" style="color: ${`rgba(${color.red}, ${color.blue}, ${color.green})`}">${author}</span><div class="message">${messageText}</div>`;
+				const msgContent = formatChatMessage(
+					{ author, message: messageText, color: data.color },
+					{ template: params.customtemplate, defaultColor: params.color }
+				);
 				handleMessage(msgContent, author, msgTime);
 				if (params.username === author) getMessageActions(messageText);
 			};

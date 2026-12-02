@@ -13,3 +13,5 @@ then add your url as a browser source to obs. tada
 `bun run server.js` to run the server application
 
 do something like `npx http-server` in this folder to run the overlay. you can do this a lot of different ways probably so as long as it serves it to something it's whatever
+
+`bun run test` (or `npm test`) runs the unit tests for the chat message formatting. they use node's built-in test runner (node 22 or newer), so there's nothing extra to install
