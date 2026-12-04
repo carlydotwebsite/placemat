@@ -11,12 +11,19 @@ export function GET() {
 export function SOCKET(client, _request, _server, { params }) {
 	console.log("A client connected");
 
-  client.on("close", () => {
-    console.log("A client disconnected");
-  });
-	
 	const { username } = params;
 	const spSock = new WebSocket('wss://stream.place/api/websocket/'+username);
+
+  client.on("close", () => {
+    console.log("A client disconnected");
+    // stop listening to stream.place once the overlay is gone
+    spSock.close();
+  });
+	
+	// without an error listener a failed stream.place connection throws
+	spSock.addEventListener('error', (e) => {
+		console.error('stream.place websocket error for '+username+': '+e.message);
+	});
 	spSock.addEventListener('message', (e) => {
 		const data = JSON.parse(e.data);
 		if (data['$type'] === 'place.stream.chat.defs#messageView') {
